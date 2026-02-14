@@ -13,7 +13,7 @@ df["dt"] = pd.to_datetime(df["dt"])
 df["Year"] = df["dt"].dt.year
 # Calculate the average temperature per Country per Year
 annual_temp = df.groupby(["Country", "Year"])["AverageTemperature"].mean().reset_index()
-print(annual_temp.head())
+# print(annual_temp.head())
 
 
 # Load data - na_values='..' handles the World Bank's missing data marker
@@ -37,5 +37,29 @@ gdp_long["Year"] = (
 # Ensure GDP is numeric by removing any ... strings that may have been coerced to NaN
 gdp_long["GDP"] = pd.to_numeric(gdp_long["GDP"], errors="coerce")
 
-print("Reshaped GDP Data:")
-print(gdp_long.head())
+# print("Reshaped GDP Data:")
+# print(gdp_long.head())
+
+
+# Merging the two datasets on Country and Year
+# We link Country from Berkeley Earth to Country Name from World Bank
+merged_df = pd.merge(
+    annual_temp,
+    gdp_long,
+    left_on=["Country", "Year"],
+    right_on=["Country Name", "Year"],
+    how="inner",
+)
+
+# Clean up by Removing duplicate Country Name column and rows with missing values
+merged_df = merged_df.drop(columns=["Country Name"])
+merged_df = merged_df.dropna(subset=["AverageTemperature", "GDP"])
+
+# Final Result for Thesis  dataset
+print("\n-------- FINAL MERGED DATASET --------")
+print(f"Total Observations (N): {len(merged_df)}")
+print(merged_df.head(10))
+
+# Save the data so you no need to run the whole script at every time.
+merged_df.to_csv("thesis_master_data.csv", index=False)
+print("\nFile saved as 'thesis_master_data.csv'")
