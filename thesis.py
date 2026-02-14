@@ -56,10 +56,19 @@ merged_df = merged_df.drop(columns=["Country Name"])
 merged_df = merged_df.dropna(subset=["AverageTemperature", "GDP"])
 
 # Final Result for Thesis  dataset
-print("\n-------- FINAL MERGED DATASET --------")
-print(f"Total Observations (N): {len(merged_df)}")
-print(merged_df.head(10))
+# print("\n-------- FINAL MERGED DATASET --------")
+# print(f"Total Observations (N): {len(merged_df)}")
+# print(merged_df.head(10))
 
 # Save the data so you no need to run the whole script at every time.
 merged_df.to_csv("thesis_master_data.csv", index=False)
-print("\nFile saved as 'thesis_master_data.csv'")
+# print("\nFile saved as 'thesis_master_data.csv'")
+
+
+# --------- Load the new master file ---------
+master_df = pd.read_csv("thesis_master_data.csv")
+# See the global coverage
+num_countries = master_df["Country"].nunique()
+year_range = f"{master_df['Year'].min()} - {master_df['Year'].max()}"
+
+print(f"the dataset covers {num_countries} countries from {year_range}.")
